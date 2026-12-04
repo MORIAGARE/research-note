@@ -242,6 +242,12 @@ body.hasimg{background-size:cover;background-position:center;background-attachme
   <div class="imgrow"><button class="btn pink" type="button" id="imgPick">上传图片</button><button class="btn ghost" type="button" id="imgDel" hidden>移除图片</button><span class="note" id="imgState" style="margin:0"></span><input type="file" id="imgFile" accept="image/*" hidden></div>
   <div id="dimRow" hidden><label class="note" for="dim">图片上的遮罩浓度 <b id="dimV"></b>（越高文字越清楚）</label><input type="range" id="dim" min="0" max="95" step="5"></div>
   <p class="note">图片只保存在这个浏览器里，不会随备份导出；配色、图案和小伙伴会随备份一起导出。</p></div>
+  <div class="card lk" id="syncCard"><h2>云同步 <span class="sub">用 GitHub 私有仓库，在电脑和手机之间自动同步</span></h2>
+  <div id="syncOff"><label class="note" for="syRepo">数据仓库（用户名/仓库名）</label><input type="text" id="syRepo" value="MORIAGARE/research-note-data" autocomplete="off" spellcheck="false">
+  <label class="note" for="syTok">访问令牌（只在这个浏览器里保存）</label><input type="password" id="syTok" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+  <div class="imgrow" style="margin-top:12px"><button class="btn pink" type="button" id="syConnect">连接并同步</button></div></div>
+  <div id="syncOn" hidden><p style="margin:0 0 10px">已连接到 <b id="syRepoName"></b></p><div class="imgrow"><button class="btn pink" type="button" id="syNow">立即同步</button><button class="btn ghost" type="button" id="syOff">断开</button><span class="note" id="syncState" style="margin:0"></span></div></div>
+  <p class="note">每次修改会在几秒内自动上传；打开网页或切回网页时会自动取回最新数据。两台设备同时修改时，以最后保存的为准。背景图片不同步。</p></div>
 </section>
 
 <section class="view" id="v-habits">
@@ -291,7 +297,7 @@ if(!S)S=seed();
 
 /* saving: this browser only, plus export/import */
 let tm=null;
-const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem('magic-lab',JSON.stringify(S));$('#stat').textContent='已自动保存在本浏览器 · '+new Date().toTimeString().slice(0,5)}catch(e){$('#stat').textContent='浏览器不允许保存，请及时导出备份'}},400)};
+const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.updatedAt=Date.now();queuePush();try{localStorage.setItem('magic-lab',JSON.stringify(S));$('#stat').textContent='已自动保存在本浏览器 · '+new Date().toTimeString().slice(0,5)}catch(e){$('#stat').textContent='浏览器不允许保存，请及时导出备份'}},400)};
 $('#stat').textContent='数据保存在本浏览器，换设备请用导出/导入';
 $('#exp').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='研究ノート备份-'+T+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
 $('#imp').addEventListener('click',()=>$('#impFile').click());
@@ -465,7 +471,38 @@ addEventListener('hashchange',route);
 /* sky */
 const sk=$('#stars');let sv='';for(let i=0;i<34;i++){const x=(i*137.5)%100,y=(i*61.8)%85,r=(i%3)+1;sv+=`<circle class="${i%4?'':'tw'}" style="animation-delay:${(i%7)*.35}s" cx="${x}%" cy="${y}%" r="${r}" fill="${i%5?'#fff':'#f27aa8'}" opacity=".7"/>`}sk.innerHTML=sv;
 
+let SY=null;try{SY=JSON.parse(localStorage.getItem('magic-lab-sync')||'null')}catch(e){}
+let remoteSha=null,pushT=null,busy=false,again=false;
+const hm=()=>new Date().toTimeString().slice(0,5);
+const b64e=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(x)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const ghf=(path,method,body)=>fetch('https://api.github.com/repos/'+SY.repo+path,{method:method||'GET',cache:'no-store',headers:{Authorization:'Bearer '+SY.token,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});
+const synStat=m=>{$('#stat').textContent=m;$('#syncState').textContent=m};
+const errMsg=e=>{const c=+e.message;return c===401?'同步失败：令牌无效或已过期':c===403?'同步失败：令牌没有写入权限':c===404?'同步失败：找不到数据仓库':'同步暂时失败，稍后会自动重试'};
+async function pull(){const r=await ghf('/contents/research-note.json');if(r.status===404){remoteSha=null;return null}if(!r.ok)throw new Error(r.status);const j=await r.json();remoteSha=j.sha;return JSON.parse(b64d(j.content))}
+async function push(){const body={message:'sync '+new Date().toISOString(),content:b64e(JSON.stringify(S))};if(remoteSha)body.sha=remoteSha;const r=await ghf('/contents/research-note.json','PUT',body);if(r.status===409||r.status===422){remoteSha=null;throw new Error('conflict')}if(!r.ok)throw new Error(r.status);const j=await r.json();remoteSha=j.content&&j.content.sha;synStat('已同步到云端 · '+hm())}
+async function syncNow(){if(!SY)return;if(busy){again=true;return}busy=true;
+ try{const R=await pull();const lt=S.updatedAt||0,rt=(R&&R.updatedAt)||0;
+  if(R&&rt>lt){S=R;try{localStorage.setItem('magic-lab',JSON.stringify(S))}catch(e){}render();synStat('已取回云端最新数据 · '+hm())}
+  else if(!R||lt>rt)await push();else synStat('已同步 · '+hm())}
+ catch(e){if(e.message==='conflict')setTimeout(syncNow,2000);else synStat(errMsg(e))}
+ busy=false;if(again){again=false;syncNow()}}
+function queuePush(){if(!SY)return;clearTimeout(pushT);pushT=setTimeout(syncNow,1500)}
+function renderSync(){$('#syncOff').hidden=!!SY;$('#syncOn').hidden=!SY;if(SY)$('#syRepoName').textContent=SY.repo}
+$('#syConnect').addEventListener('click',async()=>{const repo=$('#syRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,''),token=$('#syTok').value.trim();
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token)return toast('请填好仓库名和令牌');
+ try{const r=await fetch('https://api.github.com/repos/'+repo,{cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  if(!r.ok)return toast(r.status===401?'令牌无效，请检查是否复制完整':'找不到这个仓库，或令牌没有访问它的权限');
+  const j=await r.json();if(j.permissions&&j.permissions.push===false)return toast('令牌没有写入权限，请把 Contents 设为 Read and write');
+  SY={repo,token};try{localStorage.setItem('magic-lab-sync',JSON.stringify(SY))}catch(e){}$('#syTok').value='';renderSync();toast(j.private===false?'已连接。注意：这个仓库是公开的，建议改成私有':'已连接，正在同步…');S.updatedAt=0;syncNow()}
+ catch(e){toast('连不上 GitHub，请检查网络')}});
+$('#syNow').addEventListener('click',()=>{synStat('同步中…');syncNow()});
+$('#syOff').addEventListener('click',()=>{SY=null;try{localStorage.removeItem('magic-lab-sync')}catch(e){}renderSync();$('#stat').textContent='已断开云同步，数据只保存在本浏览器';toast('已断开云同步')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+setInterval(()=>{if(!document.hidden)syncNow()},60000);
+renderSync();
 zimport();route();render();
+if(SY){synStat('同步中…');syncNow()}
 }
 </script>
 </body>
