@@ -374,8 +374,9 @@ const readHabit=()=>{let h=S.habits.find(x=>x.papers);if(!h){h=S.habits.find(x=>
 const addPapers=(list,hid,d)=>{if(!S.papers)S.papers={};const L=S.papers[d]||(S.papers[d]=[]);let n=0;list.forEach(x=>{const u=linkOf(x.u);if(!u&&!x.t)return;if(u&&L.some(p=>p.url===u))return;L.push({id:uid(),hid,title:(x.t||x.u||'').slice(0,300),url:u||'',done:false});n++});return n};
 document.addEventListener('paste',e=>{const el=e.target;if(!(el.name==='u'&&el.closest('form[data-form=paper]')))return;const txt=(e.clipboardData||window.clipboardData).getData('text')||'';const lines=txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(lines.length<2&&!txt.includes('\t'))return;e.preventDefault();
  const list=lines.map(l=>{const p=l.split('\t');return p.length>1?{t:p.slice(0,-1).join(' ').trim(),u:p[p.length-1].trim()}:{t:'',u:l}});const f=el.closest('form');const n=addPapers(list,f.dataset.h,day);commit();toast(n?`已加入 ${n} 篇文献`:'这些文献已经在清单里了')});
-const zimport=()=>{const h=location.hash;if(!h.startsWith('#zimport='))return;let list=[];try{list=JSON.parse(decodeURIComponent(h.slice(9)))}catch(e){}
- try{history.replaceState(null,'',location.pathname+location.search+'#today')}catch(e){location.hash='today'}
+const zimport=()=>{const h=location.hash;let raw=null;try{raw=new URLSearchParams(location.search).get('zimport')}catch(e){}
+ if(raw===null&&h.startsWith('#zimport='))raw=decodeURIComponent(h.slice(9));if(raw===null)return;let list=[];try{list=JSON.parse(raw)}catch(e){}
+ try{history.replaceState(null,'',location.pathname+'#today')}catch(e){location.hash='today'}
  if(!Array.isArray(list)||!list.length)return;day=T;const n=addPapers(list.slice(0,50).map(x=>({t:String(x.t||'')+(x.a?`（${String(x.a)}）`:''),u:String(x.u||'')})),readHabit().id,T);commit();toast(n?`已从 Zotero 加入 ${n} 篇文献`:'这些文献今天已经在清单里了')};
 addEventListener('hashchange',zimport);
 addEventListener('storage',e=>{if(e.key==='magic-lab'&&e.newValue){try{S=JSON.parse(e.newValue);render()}catch(err){}}});
