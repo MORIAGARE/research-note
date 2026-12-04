@@ -138,10 +138,38 @@ textarea{min-height:70px;resize:vertical}
 @keyframes float{50%{transform:translateY(-6px) rotate(-4deg)}}
 @keyframes tw{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.mascot,.tw{animation:none}}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.castle{display:none}.hero{grid-template-columns:auto minmax(0,1fr)}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.castle,.mascotBox{display:none}.hero{grid-template-columns:auto minmax(0,1fr)}}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.ring{width:96px;height:96px}.tabs a{padding:10px 12px;font-size:15px}
 .tl li{grid-template-columns:50px 34px minmax(0,1fr) auto}.ddl{grid-template-columns:76px minmax(0,1fr) auto}.ddl .chk{grid-column:3;grid-row:1}.ddl .x{grid-column:3;grid-row:2}
 .hrow{grid-template-columns:16px minmax(0,1fr) minmax(0,1fr) auto auto}.hrow .unit,.hrow .stp,.hhead{display:none}}
+
+.top{color:var(--skyInk,var(--ink))!important}
+.hero p,.ring b small,.status{color:var(--skySoft,var(--soft))!important}
+.tabs a{color:var(--skyInk,var(--ink))!important;background:var(--tabBg,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08)))!important}
+.tabs a.on{background:var(--bg)!important;color:var(--ink)!important}
+#ringArc{stroke:var(--pink)}
+.mascotBox{align-self:end;display:flex;justify-content:flex-end;min-height:20px}
+html[data-pat=dots] body:not(.hasimg){background-image:radial-gradient(var(--line) 1.6px,transparent 1.8px);background-size:22px 22px}
+html[data-pat=grid] body:not(.hasimg){background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+html[data-pat=lines] body:not(.hasimg){background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px)}
+html[data-pat=stripes] body:not(.hasimg){background-image:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 14px)}
+body.hasimg{background-size:cover;background-position:center;background-attachment:fixed}
+.thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.thm{border:3px solid transparent;border-radius:20px;padding:0 0 12px;text-align:start;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);min-height:44px}
+.thm.on{border-color:var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 30%,transparent)}
+.thd{display:flex;gap:6px;align-items:flex-end;height:54px;padding:10px 12px}
+.thd i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.8)}
+.thm b{display:block;padding:8px 12px 0;font-size:15px}.thm small{display:block;padding:0 12px;font-size:12px;opacity:.7}
+.prow{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
+.pill.on{border-color:var(--pink);background:var(--tint)}
+.pv{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background-color:var(--bg)}
+.pv[data-p=dots]{background-image:radial-gradient(var(--soft) 1.2px,transparent 1.4px);background-size:7px 7px}
+.pv[data-p=grid]{background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:7px 7px}
+.pv[data-p=lines]{background-image:repeating-linear-gradient(to bottom,transparent 0 6px,var(--soft) 6px 7px)}
+.pv[data-p=stripes]{background-image:repeating-linear-gradient(45deg,var(--soft) 0 1px,transparent 1px 5px)}
+.lk h3{font-size:17px;margin:20px 0 10px}.lk h3:first-of-type{margin-top:0}
+.imgrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 </style>
 </head>
 <body>
@@ -150,7 +178,7 @@ textarea{min-height:70px;resize:vertical}
 <div class="hero">
   <div class="ring" title="今日完成度"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="14"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#f27aa8" stroke-width="14" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" style="transition:stroke-dashoffset .6s"/></svg><b class="num" id="ringTxt">0%<small>今日完成</small></b></div>
   <div><h1>研究ノート</h1><p id="heroSub">今天也要闪闪发光地做科研</p><div class="status" id="stat"></div><div class="io"><button class="iob" id="exp" type="button">导出备份</button><button class="iob" id="imp" type="button">导入备份</button><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
-  <svg class="castle" viewBox="0 0 300 170" aria-hidden="true"><ellipse cx="180" cy="160" rx="76" ry="8" fill="#f27aa8" opacity=".15"/><g transform="translate(60 60) scale(1.1)" fill="#fff"><ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-9" cy="-5" r="3.6"/><circle cx="-3" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g><g transform="translate(95 128) scale(0.8)" fill="#fff"><ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-9" cy="-5" r="3.6"/><circle cx="-3" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g><g transform="translate(275 45) scale(0.9)" fill="#fff"><ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-9" cy="-5" r="3.6"/><circle cx="-3" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g><g class="mascot"><path d="M126 78 L136 22 L176 52Z" fill="#f4eee7" stroke="#f4eee7" stroke-width="8" stroke-linejoin="round"/><path d="M234 78 L224 22 L184 52Z" fill="#f4eee7" stroke="#f4eee7" stroke-width="8" stroke-linejoin="round"/><path d="M138 62 L142 36 L162 54Z" fill="#ffb3cf" stroke="#ffb3cf" stroke-width="4" stroke-linejoin="round"/><path d="M222 62 L218 36 L198 54Z" fill="#ffb3cf" stroke="#ffb3cf" stroke-width="4" stroke-linejoin="round"/><ellipse cx="180" cy="100" rx="66" ry="54" fill="#f4eee7"/><g stroke="#cdb9a6" stroke-width="5" stroke-linecap="round"><path d="M180 50 v14"/><path d="M166 53 l3 11"/><path d="M194 53 l-3 11"/></g><ellipse cx="156" cy="94" rx="6.5" ry="8" fill="#4a3f5c"/><ellipse cx="204" cy="94" rx="6.5" ry="8" fill="#4a3f5c"/><circle cx="158" cy="91" r="2.2" fill="#fff"/><circle cx="206" cy="91" r="2.2" fill="#fff"/><path d="M174 107 h12 l-6 6.5z" fill="#f27aa8" stroke="#f27aa8" stroke-width="2" stroke-linejoin="round"/><path d="M168 117 q6 6 12 0 q6 6 12 0" stroke="#4a3f5c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#b9aaa2" stroke-width="2" stroke-linecap="round"><path d="M138 108 L104 101"/><path d="M138 115 L103 117"/><path d="M222 108 L256 101"/><path d="M222 115 L257 117"/></g><ellipse cx="146" cy="110" rx="8" ry="5" fill="#f27aa8" opacity=".4"/><ellipse cx="214" cy="110" rx="8" ry="5" fill="#f27aa8" opacity=".4"/></g></svg>
+  <div class="mascotBox" id="mascotBox"></div>
 </div>
 <nav class="tabs" id="tabs">
   <a href="#today"><i style="background:var(--gold)"></i>今日</a>
@@ -158,6 +186,7 @@ textarea{min-height:70px;resize:vertical}
   <a href="#ddl"><i style="background:var(--coral)"></i>DDL</a>
   <a href="#students"><i style="background:var(--mint)"></i>学生进度</a>
   <a href="#habits"><i style="background:#9fd0ff"></i>每日任务设置</a>
+  <a href="#style"><i style="background:#d2bfff"></i>外观</a>
 </nav>
 </header>
 
@@ -202,6 +231,17 @@ textarea{min-height:70px;resize:vertical}
   <div class="card"><h2>学生进度 <span class="sub">点进度条上的格子切换阶段</span></h2>
   <form class="add" id="addStu" style="margin-top:0"><input type="text" id="sName" placeholder="学生姓名" required><input type="text" id="sTopic" placeholder="年级 · 课题方向"><button class="btn" style="background:var(--mint)">添加学生</button></form></div>
   <div class="sgrid" id="stuList"></div>
+</section>
+
+<section class="view" id="v-style">
+  <div class="card lk"><h2>外观 <span class="sub">选好立刻生效，会自动保存</span></h2>
+  <h3>配色主题</h3><div class="thgrid" id="themeGrid"></div>
+  <h3>背景图案</h3><div class="prow" id="patRow"></div><p class="note" id="patNote" hidden>已设置背景图片时，图案不显示。</p>
+  <h3>顶部小伙伴</h3><div class="prow" id="mascotRow"></div>
+  <h3>自定义背景图片</h3>
+  <div class="imgrow"><button class="btn pink" type="button" id="imgPick">上传图片</button><button class="btn ghost" type="button" id="imgDel" hidden>移除图片</button><span class="note" id="imgState" style="margin:0"></span><input type="file" id="imgFile" accept="image/*" hidden></div>
+  <div id="dimRow" hidden><label class="note" for="dim">图片上的遮罩浓度 <b id="dimV"></b>（越高文字越清楚）</label><input type="range" id="dim" min="0" max="95" step="5"></div>
+  <p class="note">图片只保存在这个浏览器里，不会随备份导出；配色、图案和小伙伴会随备份一起导出。</p></div>
 </section>
 
 <section class="view" id="v-habits">
@@ -270,6 +310,37 @@ const cdText=n=>n<0?`<b class="num">${-n}</b><small>天前已过</small>`:n===0?
 const linkOf=u=>{u=(u||'').trim();if(!u)return'';if(/^(zotero|https?):\/\//i.test(u))return u;if(/^[A-Z0-9]{8}$/.test(u))return'zotero://select/library/items/'+u;const d=u.replace(/^doi:\s*/i,'');if(/^10\.\d{4,}\/\S+$/.test(d))return'https://doi.org/'+d;return null};
 const paperBox=h=>{const L=(S.papers[day]||[]).filter(p=>p.hid===h.id),y=(S.papers[addD(day,-1)]||[]).filter(p=>p.hid===h.id&&!p.done).length;
  return `<div class="papers">${L.length?L.map(p=>{const z=/^zotero:/i.test(p.url),web=/^https?:/i.test(p.url);return `<div class="pp ${p.done?'ok':''}"><input type="checkbox" class="chk" data-act="pt" data-id="${p.id}" ${p.done?'checked':''} aria-label="读完"><span class="pt">${esc(p.title)}</span>${z||web?`<a class="open" href="${esc(p.url)}"${web?' target="_blank" rel="noopener"':''}>${z?'在 Zotero 打开':'打开'}</a>`:'<span></span>'}<button class="x" data-act="ppdel" data-id="${p.id}" aria-label="删除">×</button></div>`}).join(''):'<p class="hint">今天还没选文献。可粘贴 Zotero 条目链接、8 位条目 key、DOI 或网址。</p>'}${y?`<button class="carry" data-act="carry" data-id="${h.id}">把前一天没读完的 ${y} 篇搬过来</button>`:''}<form class="padd" data-form="paper" data-h="${h.id}"><input type="text" name="t" placeholder="文献标题（可选）" aria-label="文献标题"><input type="text" name="u" placeholder="zotero://select/… 或 条目key / DOI" aria-label="链接"><button class="btn">添加</button></form></div>`};
+const MASCOTS={cat:`<svg class="castle" viewBox="0 0 300 170" aria-hidden="true"><ellipse cx="180" cy="160" rx="76" ry="8" fill="#f27aa8" opacity=".15"/><g transform="translate(60 60) scale(1.1)" fill="#fff"><ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-9" cy="-5" r="3.6"/><circle cx="-3" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g><g transform="translate(95 128) scale(0.8)" fill="#fff"><ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-9" cy="-5" r="3.6"/><circle cx="-3" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g><g transform="translate(275 45) scale(0.9)" fill="#fff"><ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-9" cy="-5" r="3.6"/><circle cx="-3" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g><g class="mascot"><path d="M126 78 L136 22 L176 52Z" fill="#f4eee7" stroke="#f4eee7" stroke-width="8" stroke-linejoin="round"/><path d="M234 78 L224 22 L184 52Z" fill="#f4eee7" stroke="#f4eee7" stroke-width="8" stroke-linejoin="round"/><path d="M138 62 L142 36 L162 54Z" fill="#ffb3cf" stroke="#ffb3cf" stroke-width="4" stroke-linejoin="round"/><path d="M222 62 L218 36 L198 54Z" fill="#ffb3cf" stroke="#ffb3cf" stroke-width="4" stroke-linejoin="round"/><ellipse cx="180" cy="100" rx="66" ry="54" fill="#f4eee7"/><g stroke="#cdb9a6" stroke-width="5" stroke-linecap="round"><path d="M180 50 v14"/><path d="M166 53 l3 11"/><path d="M194 53 l-3 11"/></g><ellipse cx="156" cy="94" rx="6.5" ry="8" fill="#4a3f5c"/><ellipse cx="204" cy="94" rx="6.5" ry="8" fill="#4a3f5c"/><circle cx="158" cy="91" r="2.2" fill="#fff"/><circle cx="206" cy="91" r="2.2" fill="#fff"/><path d="M174 107 h12 l-6 6.5z" fill="#f27aa8" stroke="#f27aa8" stroke-width="2" stroke-linejoin="round"/><path d="M168 117 q6 6 12 0 q6 6 12 0" stroke="#4a3f5c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#b9aaa2" stroke-width="2" stroke-linecap="round"><path d="M138 108 L104 101"/><path d="M138 115 L103 117"/><path d="M222 108 L256 101"/><path d="M222 115 L257 117"/></g><ellipse cx="146" cy="110" rx="8" ry="5" fill="#f27aa8" opacity=".4"/><ellipse cx="214" cy="110" rx="8" ry="5" fill="#f27aa8" opacity=".4"/></g></svg>`,dog:`<svg class="castle" viewBox="0 0 300 170" aria-hidden="true"><ellipse cx="180" cy="160" rx="78" ry="8" fill="#f27aa8" opacity=".15"/><g transform="translate(60 60) scale(1.1)" fill="#fff"><ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-9" cy="-5" r="3.6"/><circle cx="-3" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g><g transform="translate(95 128) scale(0.8)" fill="#fff"><ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-9" cy="-5" r="3.6"/><circle cx="-3" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g><g transform="translate(275 45) scale(0.9)" fill="#fff"><ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-9" cy="-5" r="3.6"/><circle cx="-3" cy="-10" r="3.6"/><circle cx="4" cy="-10" r="3.6"/><circle cx="10" cy="-5" r="3.6"/></g><g class="mascot"><ellipse cx="124" cy="84" rx="24" ry="46" transform="rotate(24 124 84)" fill="#c99a76"/><ellipse cx="236" cy="84" rx="24" ry="46" transform="rotate(-24 236 84)" fill="#c99a76"/><ellipse cx="180" cy="96" rx="64" ry="58" fill="#fff4e4"/><ellipse cx="206" cy="82" rx="19" ry="17" fill="#f1d2b2"/><ellipse cx="180" cy="120" rx="31" ry="23" fill="#ffffff"/><circle cx="158" cy="88" r="6.5" fill="#4a3f5c"/><circle cx="202" cy="88" r="6.5" fill="#4a3f5c"/><circle cx="160" cy="86" r="2" fill="#fff"/><circle cx="204" cy="86" r="2" fill="#fff"/><ellipse cx="180" cy="107" rx="10" ry="7" fill="#4a3f5c"/><ellipse cx="177" cy="105" rx="3" ry="1.8" fill="#fff" opacity=".7"/><path d="M180 114 v4" stroke="#4a3f5c" stroke-width="2.2" stroke-linecap="round"/><path d="M184 124 q0 10 -4 10 q-4 0 -4 -10z" fill="#f27aa8"/><path d="M169 118 q5.5 7 11 0 q5.5 7 11 0" stroke="#4a3f5c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="143" cy="108" rx="8" ry="5" fill="#f27aa8" opacity=".45"/><ellipse cx="217" cy="108" rx="8" ry="5" fill="#f27aa8" opacity=".45"/></g></svg>`,mac:`<svg class="castle" viewBox="0 0 300 170" aria-hidden="true"><ellipse cx="150" cy="160" rx="120" ry="9" fill="#f27aa8" opacity=".15"/><g><ellipse cx="130" cy="147" rx="60.0" ry="15" fill="#f59bbd"/><ellipse cx="130" cy="144" rx="60.0" ry="14" fill="#ffb3cf"/><rect x="76.0" y="134" width="108" height="9" rx="4.5" fill="#fff6e6"/><ellipse cx="130" cy="130" rx="60.0" ry="15" fill="#f59bbd"/><ellipse cx="130" cy="127" rx="60.0" ry="14" fill="#ffb3cf"/><ellipse cx="109.0" cy="122" rx="16.8" ry="4" fill="#fff" opacity=".55"/></g><g><ellipse cx="140" cy="109" rx="52.0" ry="15" fill="#8fd6bb"/><ellipse cx="140" cy="106" rx="52.0" ry="14" fill="#a8e6cf"/><rect x="94.0" y="96" width="92" height="9" rx="4.5" fill="#fff6e6"/><ellipse cx="140" cy="92" rx="52.0" ry="15" fill="#8fd6bb"/><ellipse cx="140" cy="89" rx="52.0" ry="14" fill="#a8e6cf"/><ellipse cx="121.8" cy="84" rx="14.560000000000002" ry="4" fill="#fff" opacity=".55"/></g><g><ellipse cx="126" cy="73" rx="45.0" ry="15" fill="#bba6f2"/><ellipse cx="126" cy="70" rx="45.0" ry="14" fill="#d2bfff"/><rect x="87.0" y="60" width="78" height="9" rx="4.5" fill="#fff6e6"/><ellipse cx="126" cy="56" rx="45.0" ry="15" fill="#bba6f2"/><ellipse cx="126" cy="53" rx="45.0" ry="14" fill="#d2bfff"/><ellipse cx="110.25" cy="48" rx="12.600000000000001" ry="4" fill="#fff" opacity=".55"/></g><g><ellipse cx="212" cy="149" rx="35.0" ry="15" fill="#f5cf6a"/><ellipse cx="212" cy="146" rx="35.0" ry="14" fill="#ffe08a"/><rect x="183.0" y="136" width="58" height="9" rx="4.5" fill="#fff6e6"/><ellipse cx="212" cy="132" rx="35.0" ry="15" fill="#f5cf6a"/><ellipse cx="212" cy="129" rx="35.0" ry="14" fill="#ffe08a"/><ellipse cx="199.75" cy="124" rx="9.8" ry="4" fill="#fff" opacity=".55"/></g><g fill="#fff" opacity=".9"><path d="M40 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/><path d="M262 92 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/></g><g transform="translate(240 50)"><g class="mascot"><g fill="#fff"><circle cx="-18" cy="6" r="14"/><circle cx="0" cy="-2" r="19"/><circle cx="19" cy="6" r="14"/><rect x="-30" y="4" width="60" height="16" rx="8"/></g><circle cx="-7" cy="4" r="2.4" fill="#4a3f5c"/><circle cx="7" cy="4" r="2.4" fill="#4a3f5c"/><path d="M-3 9 q3 3 6 0" stroke="#4a3f5c" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-13" cy="10" r="3" fill="#f27aa8" opacity=".5"/><circle cx="13" cy="10" r="3" fill="#f27aa8" opacity=".5"/></g></g></svg>`,star:`<svg class="castle" viewBox="0 0 300 170" aria-hidden="true"><ellipse cx="185" cy="160" rx="70" ry="8" fill="#f27aa8" opacity=".15"/><polygon points="0,-24 7,-9.7 22.8,-7.4 11.4,3.7 14.1,19.4 0,12 -14.1,19.4 -11.4,3.7 -22.8,-7.4 -7,-9.7" transform="translate(70 50) scale(.5)" fill="#fff" opacity=".9"/><polygon points="0,-24 7,-9.7 22.8,-7.4 11.4,3.7 14.1,19.4 0,12 -14.1,19.4 -11.4,3.7 -22.8,-7.4 -7,-9.7" transform="translate(268 120) scale(.4)" fill="#fff" opacity=".9"/><polygon points="0,-24 7,-9.7 22.8,-7.4 11.4,3.7 14.1,19.4 0,12 -14.1,19.4 -11.4,3.7 -22.8,-7.4 -7,-9.7" transform="translate(100 125) scale(.35)" fill="#ffe08a"/><g transform="translate(185 92)"><g class="mascot"><polygon points="0,-24 7,-9.7 22.8,-7.4 11.4,3.7 14.1,19.4 0,12 -14.1,19.4 -11.4,3.7 -22.8,-7.4 -7,-9.7" transform="scale(2.6)" fill="#ffd36b" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="-14" cy="0" r="5.5" fill="#4a3f5c"/><circle cx="14" cy="0" r="5.5" fill="#4a3f5c"/><circle cx="-12" cy="-2" r="1.8" fill="#fff"/><circle cx="16" cy="-2" r="1.8" fill="#fff"/><path d="M-7 12 q7 7 14 0" stroke="#4a3f5c" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-25" cy="12" rx="7" ry="4.5" fill="#f27aa8" opacity=".45"/><ellipse cx="25" cy="12" rx="7" ry="4.5" fill="#f27aa8" opacity=".45"/></g></g></svg>`,none:''};
+const THEMES={
+sakura:{n:'樱花粉',d:'默认 · 跟随系统深浅色'},
+peach:{n:'蜜桃橘',v:{bg:'#fff6f1',ink:'#4d3a33',soft:'#96796c',line:'#f8e1d6',sky:'#ffdccb',tint:'#fdeee7',pink:'#f2885c',pinkInk:'#c25a2c',blueInk:'#5b74c8'}},
+lemon:{n:'柠檬奶油',v:{bg:'#fffbef',ink:'#4a4030',soft:'#8f8263',line:'#f3e6c0',sky:'#ffefb8',tint:'#fdf6e0',pink:'#eda12a',pinkInk:'#b9730c',blueInk:'#5b70b8'}},
+mint:{n:'薄荷苏打',v:{bg:'#f3fbf7',ink:'#2f4a42',soft:'#6a8a80',line:'#d7efe5',sky:'#cdeedd',tint:'#edf8f3',pink:'#3fb58c',pinkInk:'#25845f',blueInk:'#3f7fb0'}},
+matcha:{n:'抹茶森林',v:{bg:'#f5f7ef',ink:'#34402c',soft:'#737f66',line:'#e0e6d2',sky:'#d8e4c4',tint:'#eef2e5',pink:'#6f9a4b',pinkInk:'#4f7631',blueInk:'#4f7a8f'}},
+sky:{n:'晴空蓝',v:{bg:'#f3f8ff',ink:'#2b3a55',soft:'#68789a',line:'#dbe7fa',sky:'#d3e5ff',tint:'#edf3fd',pink:'#4f8cf0',pinkInk:'#2f62c4',blueInk:'#2f62c4'}},
+lavender:{n:'香芋紫',v:{bg:'#f8f5ff',ink:'#43385e',soft:'#7f74a0',line:'#e7def9',sky:'#e5dbff',tint:'#f2edfd',pink:'#9a7af0',pinkInk:'#6f4fd0',blueInk:'#5a74c8'}},
+washi:{n:'和风藏青',v:{bg:'#f7f3ea',ink:'#2b2f3a',soft:'#77715f',line:'#e6dfcf',sky:'#2e3f5c',skyInk:'#f7f3ea',skySoft:'#c9cfdb',tabBg:'rgba(255,255,255,.14)',tint:'#efe9dc',pink:'#c8553d',pinkInk:'#a8432e',blueInk:'#2e3f5c'}},
+vivid:{n:'乐园鲜艳',v:{bg:'#fffaf1',ink:'#1d2350',soft:'#5b6290',line:'#ece3d3',sky:'#2148c9',skyInk:'#ffffff',skySoft:'#dfe5ff',tabBg:'rgba(255,255,255,.16)',tint:'#f3f5ff',pink:'#ff3d9a',pinkInk:'#e0257f',blueInk:'#2f5cf0'}},
+minimal:{n:'极简白',v:{bg:'#ffffff',ink:'#1f2328',soft:'#6b7280',line:'#e5e7eb',sky:'#f3f4f6',tint:'#f6f7f9',pink:'#374151',pinkInk:'#111827',blueInk:'#2563eb'}},
+night:{n:'星夜深蓝',dark:1,v:{bg:'#0e1433',card:'#182152',ink:'#eef0ff',soft:'#a9b0d9',line:'#2a3577',sky:'#121a46',tabBg:'rgba(255,255,255,.08)',tint:'#1f2a63',pink:'#ffc93c',pinkInk:'#ffd45e',blueInk:'#9fb6ff'}},
+cocoa:{n:'可可暖棕',dark:1,v:{bg:'#2a211d',card:'#382c26',ink:'#f5ebe3',soft:'#c3ae9f',line:'#4a3b33',sky:'#3a2d26',tabBg:'rgba(255,255,255,.08)',tint:'#43352e',pink:'#e8a87c',pinkInk:'#f0b890',blueInk:'#a9c4ff'}}};
+const PATS={none:'纯色',dots:'波点',grid:'方格纸',lines:'横线本',stripes:'斜纹'};
+const MASCOT_N={cat:'小猫',dog:'小狗',mac:'马卡龙',star:'小星星',none:'不显示'};
+const VARS=['bg','card','ink','soft','line','sky','skyInk','skySoft','tabBg','tint','pink','pinkInk','blueInk'];
+const look=()=>Object.assign({theme:'sakura',pat:'none',mascot:'cat',dim:65},S.look||{});
+let bgImg=null;try{bgImg=localStorage.getItem('magic-lab-bg')}catch(e){}
+function applyLook(){const L=look(),t=THEMES[L.theme]||THEMES.sakura,r=document.documentElement;
+ VARS.forEach(k=>r.style.removeProperty('--'+k));r.style.removeProperty('color-scheme');
+ if(t.v){const v=Object.assign({card:'#ffffff',tabBg:'rgba(255,255,255,.55)'},t.v);v.skyInk=v.skyInk||v.ink;v.skySoft=v.skySoft||v.soft;VARS.forEach(k=>r.style.setProperty('--'+k,v[k]));r.style.setProperty('color-scheme',t.dark?'dark':'light')}
+ r.dataset.pat=L.pat;const box=$('#mascotBox');if(box.dataset.m!==L.mascot){box.innerHTML=MASCOTS[L.mascot]||'';box.dataset.m=L.mascot}
+ const b=document.body;if(bgImg){const a=Math.max(0,Math.min(95,+L.dim||0));b.style.backgroundImage=`linear-gradient(color-mix(in srgb,var(--bg) ${a}%,transparent),color-mix(in srgb,var(--bg) ${a}%,transparent)),url("${bgImg}")`;b.classList.add('hasimg')}else{b.style.backgroundImage='';b.classList.remove('hasimg')}}
+function renderStyle(){const L=look();
+ $('#themeGrid').innerHTML=Object.entries(THEMES).map(([k,t])=>{const v=t.v||{bg:'#fff7f9',sky:'#ffe0ea',pink:'#f27aa8',ink:'#4a3f5c',card:'#fff'};return `<button class="thm ${k===L.theme?'on':''}" data-act="theme" data-k="${k}" style="background:${v.bg};color:${v.ink}"><span class="thd" style="background:${v.sky}"><i style="background:${v.pink}"></i><i style="background:${v.card||'#fff'}"></i></span><b>${t.n}</b>${t.d?`<small>${t.d}</small>`:''}</button>`}).join('');
+ $('#patRow').innerHTML=Object.entries(PATS).map(([k,n])=>`<button class="pill ${k===L.pat?'on':''}" data-act="pat" data-k="${k}"><span class="pv" data-p="${k}"></span>${n}</button>`).join('');
+ $('#mascotRow').innerHTML=Object.entries(MASCOT_N).map(([k,n])=>`<button class="pill ${k===L.mascot?'on':''}" data-act="mascot" data-k="${k}">${n}</button>`).join('');
+ $('#imgState').textContent=bgImg?'已设置背景图片':'还没有背景图片';$('#imgDel').hidden=!bgImg;$('#dimRow').hidden=!bgImg;$('#dim').value=L.dim;$('#dimV').textContent=L.dim+'%';
+ $('#patNote').hidden=!bgImg}
+const setLook=(k,v)=>{S.look=Object.assign(look(),{[k]:v});commit()};
 function renderToday(){
  $('#dayLbl').textContent=fmt(day)+(day===T?' · 今天':'');
  $('#habitList').innerHTML=S.habits.length?S.habits.map(h=>{const v=hv(day,h),pc=Math.min(100,v/h.target*100);return `<div class="habit" style="background:${esc(h.color)}"><div class="row"><h3>${esc(h.name)}</h3><span class="v num">${v}<small> / ${esc(h.target)} ${esc(h.unit)}</small></span><button class="pm" data-act="hm" data-id="${h.id}" aria-label="减少">−</button><button class="pm" data-act="hp" data-id="${h.id}" aria-label="增加">+</button></div><div class="bar"><i style="width:${pc}%"></i></div>${h.papers?paperBox(h):''}${pc>=100?`<span class="done">${starSvg('#ffc93c',56)}</span>`:''}</div>`}).join(''):empty('还没有每日任务，去「每日任务设置」添加吧');
@@ -312,7 +383,7 @@ function renderHabits(){
  $('#habitEdit').innerHTML=S.habits.map(h=>`<div class="hrow"><span class="sw" style="background:${esc(h.color)}"></span><input type="text" value="${esc(h.name)}" data-b="habits|${h.id}|name" aria-label="名称"><input type="number" min="1" value="${esc(h.target)}" data-b="habits|${h.id}|target" aria-label="目标"><input class="unit" type="text" value="${esc(h.unit)}" data-b="habits|${h.id}|unit" aria-label="单位"><input class="stp" type="number" min="1" value="${esc(h.step)}" data-b="habits|${h.id}|step" aria-label="每次增加"><label class="lit"><input type="checkbox" data-act="lit" data-id="${h.id}" ${h.papers?'checked':''}>文献清单</label><button class="x" data-act="hdel" data-id="${h.id}" aria-label="删除">×</button></div>`).join('')||'<p class="note">还没有每日任务</p>';
 }
 
-function render(){if(!S.papers)S.papers={};if(!S.habits.some(h=>'papers' in h)){const h=S.habits.find(h=>/文献|paper/i.test(h.name));if(h)h.papers=true}S.habits.forEach(mig);S.projects.forEach(mig);renderToday();renderProjects();renderDdl();renderStudents();renderHabits()}
+function render(){applyLook();renderStyle();if(!S.papers)S.papers={};if(!S.habits.some(h=>'papers' in h)){const h=S.habits.find(h=>/文献|paper/i.test(h.name));if(h)h.papers=true}S.habits.forEach(mig);S.projects.forEach(mig);renderToday();renderProjects();renderDdl();renderStudents();renderHabits()}
 const commit=()=>{save();render()};
 
 /* modal */
@@ -341,6 +412,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='ddel'){S.ddls=S.ddls.filter(x=>x.id!==id);return commit()}
  if(a==='stage'){S.students.find(x=>x.id===id).stage=+b.dataset.i;return commit()}
  if(a==='sudel'){const s=S.students.find(x=>x.id===id);return openModal(`<h3>删除学生「${esc(s.name)}」？</h3><p>进度和备注将无法恢复。</p>`,()=>{S.students=S.students.filter(x=>x.id!==id);commit()})}
+ if(a==='theme')return setLook('theme',b.dataset.k);
+ if(a==='pat')return setLook('pat',b.dataset.k);
+ if(a==='mascot')return setLook('mascot',b.dataset.k);
  if(a==='lit'){S.habits.find(x=>x.id===id).papers=b.checked;return commit()}
  if(a==='pt'||a==='ppdel'){const L=S.papers[day]||[],p=L.find(x=>x.id===id);if(!p)return;const lg=S.log[day]||(S.log[day]={});
   if(a==='pt'){p.done=b.checked;lg[p.hid]=Math.max(0,(lg[p.hid]||0)+(p.done?1:-1))}else{if(p.done)lg[p.hid]=Math.max(0,(lg[p.hid]||0)-1);S.papers[day]=L.filter(x=>x.id!==id)}return commit()}
@@ -367,7 +441,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  commit()});
 
 /* routing */
-const views=['today','projects','ddl','students','habits'];
+const views=['today','projects','ddl','students','habits','style'];
 const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'today';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),3200)};
 const readHabit=()=>{let h=S.habits.find(x=>x.papers);if(!h){h=S.habits.find(x=>/文献|paper/i.test(x.name))||null;if(h)h.papers=true}if(!h){h={id:uid(),name:'阅读文献',target:3,unit:'篇',step:1,color:COLORS[0][0],papers:true};S.habits.unshift(h)}return h};
@@ -380,6 +454,12 @@ const zimport=()=>{const h=location.hash;let raw=null;try{raw=new URLSearchParam
  if(!Array.isArray(list)||!list.length)return;day=T;const n=addPapers(list.slice(0,50).map(x=>({t:String(x.t||'')+(x.a?`（${String(x.a)}）`:''),u:String(x.u||'')})),readHabit().id,T);commit();toast(n?`已从 Zotero 加入 ${n} 篇文献`:'这些文献今天已经在清单里了')};
 addEventListener('hashchange',zimport);
 addEventListener('storage',e=>{if(e.key==='magic-lab'&&e.newValue){try{S=JSON.parse(e.newValue);render()}catch(err){}}});
+$('#imgPick').addEventListener('click',()=>$('#imgFile').click());
+$('#imgFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.82);
+ try{localStorage.setItem('magic-lab-bg',url)}catch(err){toast('图片太大，存不下，换一张小一点的试试');return}bgImg=url;render();toast('背景图片已更换')}catch(err){toast('这张图片读不出来，换一张试试')}});
+$('#imgDel').addEventListener('click',()=>{try{localStorage.removeItem('magic-lab-bg')}catch(e){}bgImg=null;render();toast('已移除背景图片')});
+$('#dim').addEventListener('input',e=>{$('#dimV').textContent=e.target.value+'%';S.look=Object.assign(look(),{dim:+e.target.value});applyLook()});
+$('#dim').addEventListener('change',()=>save());
 addEventListener('hashchange',route);
 
 /* sky */
