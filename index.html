@@ -145,6 +145,22 @@ textarea{min-height:70px;resize:vertical}
 .nfil{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.nfil>*{flex:1 1 200px}
 .nlink{border:0;background:none;color:var(--blueInk);font-size:14px;padding:8px 0;min-height:36px;text-decoration:underline}
 .card h2 .btn{font-size:15px}
+.hgrid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+.hlist{max-height:72vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+.hd{text-align:start;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}
+.hd.on{border-color:var(--pink);background:var(--tint)}
+.hd small{color:var(--soft);font-size:12px;white-space:nowrap}
+.hdhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hdhead h3{font-size:20px;margin:0}
+.hsecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.hsec{border:2px solid var(--line);border-radius:18px;padding:14px;background:var(--card)}
+.hsec h4{font-size:16px;margin:0 0 8px}
+.hr{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+.hr span:last-child{white-space:nowrap;color:var(--soft)}
+.hr.ok span:first-child{color:var(--soft);text-decoration:line-through}
+.hbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:2px 0 8px}.hbar i{display:block;height:100%;background:var(--pink)}
+.hnote{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.7;padding:6px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}.hlist{flex-direction:row;overflow-x:auto;max-height:none}.hd{flex:none}}
 .modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .modal label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
 .note{font-size:13px;color:var(--soft);margin-top:10px}
@@ -203,6 +219,7 @@ body.hasimg{background-size:cover;background-position:center;background-attachme
   <a href="#notes"><i style="background:#ffc6a8"></i>研究心得</a>
   <a href="#ddl"><i style="background:var(--coral)"></i>DDL</a>
   <a href="#students"><i style="background:var(--mint)"></i>学生进度</a>
+  <a href="#history"><i style="background:#ffe08a"></i>历史记录</a>
   <a href="#habits"><i style="background:#9fd0ff"></i>每日任务设置</a>
   <a href="#style"><i style="background:#d2bfff"></i>外观</a>
 </nav>
@@ -279,6 +296,12 @@ body.hasimg{background-size:cover;background-position:center;background-attachme
   <p class="note">每次修改会在几秒内自动上传；打开网页或切回网页时会自动取回最新数据。两台设备同时修改时，以最后保存的为准。背景图片不同步。</p></div>
 </section>
 
+<section class="view" id="v-history">
+  <div class="card"><h2>历史记录 <span class="sub">每天自动保存一份当天的完整数据</span></h2>
+  <div class="hgrid"><div class="hlist" id="hList"></div><div id="hDetail"></div></div>
+  <p class="note">本浏览器保留最近 90 天；连接云同步后，每天的记录也会保存到你的私有仓库（snapshots 文件夹），可以长期查看。</p></div>
+</section>
+
 <section class="view" id="v-habits">
   <div class="card"><h2>每日任务设置 <span class="sub">每天自动出现在「今日」里打卡</span></h2>
   <div class="hrow hhead"><span></span><span>任务名称</span><span>每日目标</span><span class="unit">单位</span><span class="stp">每次 +</span><span></span><span></span></div>
@@ -326,7 +349,7 @@ if(!S)S=seed();
 
 /* saving: this browser only, plus export/import */
 let tm=null;
-const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.updatedAt=Date.now();queuePush();try{localStorage.setItem('magic-lab',JSON.stringify(S));$('#stat').textContent='已自动保存在本浏览器 · '+new Date().toTimeString().slice(0,5)}catch(e){$('#stat').textContent='浏览器不允许保存，请及时导出备份'}},400)};
+const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.updatedAt=Date.now();queuePush();snapLocal();try{localStorage.setItem('magic-lab',JSON.stringify(S));$('#stat').textContent='已自动保存在本浏览器 · '+new Date().toTimeString().slice(0,5)}catch(e){$('#stat').textContent='浏览器不允许保存，请及时导出备份'}},400)};
 $('#stat').textContent='数据保存在本浏览器，换设备请用导出/导入';
 $('#exp').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='研究ノート备份-'+T+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
 $('#imp').addEventListener('click',()=>$('#impFile').click());
@@ -436,7 +459,7 @@ function renderHabits(){
  $('#habitEdit').innerHTML=S.habits.map(h=>`<div class="hrow"><span class="sw" style="background:${esc(h.color)}"></span><input type="text" value="${esc(h.name)}" data-b="habits|${h.id}|name" aria-label="名称"><input type="number" min="1" value="${esc(h.target)}" data-b="habits|${h.id}|target" aria-label="目标"><input class="unit" type="text" value="${esc(h.unit)}" data-b="habits|${h.id}|unit" aria-label="单位"><input class="stp" type="number" min="1" value="${esc(h.step)}" data-b="habits|${h.id}|step" aria-label="每次增加"><label class="lit"><input type="checkbox" data-act="lit" data-id="${h.id}" ${h.papers?'checked':''}>文献清单</label><button class="x" data-act="hdel" data-id="${h.id}" aria-label="删除">×</button></div>`).join('')||'<p class="note">还没有每日任务</p>';
 }
 
-function render(){if(!S.notes)S.notes=[];applyLook();renderStyle();renderNotes();if(!S.papers)S.papers={};if(!S.habits.some(h=>'papers' in h)){const h=S.habits.find(h=>/文献|paper/i.test(h.name));if(h)h.papers=true}S.habits.forEach(mig);S.projects.forEach(mig);renderToday();renderProjects();renderDdl();renderStudents();renderHabits()}
+function render(){if(!S.notes)S.notes=[];if(location.hash==='#history')setTimeout(renderHist,0);applyLook();renderStyle();renderNotes();if(!S.papers)S.papers={};if(!S.habits.some(h=>'papers' in h)){const h=S.habits.find(h=>/文献|paper/i.test(h.name));if(h)h.papers=true}S.habits.forEach(mig);S.projects.forEach(mig);renderToday();renderProjects();renderDdl();renderStudents();renderHabits()}
 const commit=()=>{save();render()};
 
 /* modal */
@@ -451,6 +474,9 @@ const schedule=(pid,sid)=>{const p=proj(pid),s=p&&p.subs.find(x=>x.id===sid);if(
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='mclose'||(a==='mok'&&!onOk))return closeModal();
  if(a==='mok'){const f=onOk;closeModal();return f()}
+ if(a==='hsel'){hSel=b.dataset.k;return renderHist()}
+ if(a==='hexp'){if(!hCur)return;const bl=new Blob([hCur],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='研究ノート-'+hSel+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
+ if(a==='hres'){if(!hCur)return;const v=hCur,k=hSel;return openModal(`<h3>恢复到 ${esc(hLabel(k))} 的状态？</h3><p>现在的全部数据会被替换成这一天的记录。</p><p class="note">现在的状态会先自动另存一份「恢复前备份」，随时可以再恢复回来。</p>`,()=>{const n=new Date();snapLocal(ymd(n)+'_restore_'+p2(n.getHours())+p2(n.getMinutes()));try{S=JSON.parse(v)}catch(e){return toast('这份记录读不出来')}hSel=null;commit();toast('已恢复')})}
  if(a==='nnew'){const t=b.dataset.t?S.tasks.find(x=>x.id===b.dataset.t):null;return openNote({date:t?t.date:day,pid:b.dataset.p||(t&&t.pid)||'',sid:b.dataset.s||(t&&t.sid)||'',tid:t?t.id:''})}
  if(a==='nedit')return openNote({id});
  if(a==='ndel'){const n=S.notes.find(x=>x.id===id);return openModal(`<h3>删除这条心得？</h3><p>${esc((n.title||n.body||'').slice(0,40))}</p><p class="note">删除后无法恢复。</p>`,()=>{S.notes=S.notes.filter(x=>x.id!==id);commit();toast('已删除')})}
@@ -498,7 +524,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  commit()});
 
 /* routing */
-const views=['today','projects','notes','ddl','students','habits','style'];
+const views=['today','projects','notes','ddl','students','history','habits','style'];
 const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'today';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),3200)};
 const readHabit=()=>{let h=S.habits.find(x=>x.papers);if(!h){h=S.habits.find(x=>/文献|paper/i.test(x.name))||null;if(h)h.papers=true}if(!h){h={id:uid(),name:'阅读文献',target:3,unit:'篇',step:1,color:COLORS[0][0],papers:true};S.habits.unshift(h)}return h};
@@ -534,7 +560,7 @@ async function pull(){const r=await ghf('/contents/research-note.json');if(r.sta
 async function push(){const body={message:'sync '+new Date().toISOString(),content:b64e(JSON.stringify(S))};if(remoteSha)body.sha=remoteSha;const r=await ghf('/contents/research-note.json','PUT',body);if(r.status===409||r.status===422){remoteSha=null;throw new Error('conflict')}if(!r.ok)throw new Error(r.status);const j=await r.json();remoteSha=j.content&&j.content.sha;synStat('已同步到云端 · '+hm())}
 async function syncNow(){if(!SY)return;if(busy){again=true;return}busy=true;
  try{const R=await pull();const lt=S.updatedAt||0,rt=(R&&R.updatedAt)||0;
-  if(R&&rt>lt){S=R;try{localStorage.setItem('magic-lab',JSON.stringify(S))}catch(e){}render();synStat('已取回云端最新数据 · '+hm())}
+  if(R&&rt>lt){S=R;try{localStorage.setItem('magic-lab',JSON.stringify(S))}catch(e){}render();snapLocal();synStat('已取回云端最新数据 · '+hm())}
   else if(!R||lt>rt)await push();else synStat('已同步 · '+hm())}
  catch(e){if(e.message==='conflict')setTimeout(syncNow,2000);else synStat(errMsg(e))}
  busy=false;if(again){again=false;syncNow()}}
@@ -552,8 +578,36 @@ $('#syOff').addEventListener('click',()=>{SY=null;try{localStorage.removeItem('m
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 setInterval(()=>{if(!document.hidden)syncNow()},60000);
 renderSync();
+const HK='magic-lab-hist';let HIST={};try{HIST=JSON.parse(localStorage.getItem(HK)||'{}')||{}}catch(e){HIST={}}
+let hSel=null,hCur=null,cloudKeys=null,snapT=null;const snapSent={},snapSha={},snapPending=new Set();
+function snapLocal(key){key=key||ymd(new Date());const v=JSON.stringify(S);if(HIST[key]===v)return;HIST[key]=v;let ks=Object.keys(HIST).sort();while(ks.length>90)delete HIST[ks.shift()];
+ for(let i=0;i<30;i++){try{localStorage.setItem(HK,JSON.stringify(HIST));break}catch(e){ks=Object.keys(HIST).sort();if(ks.length<=1)break;delete HIST[ks[0]]}}
+ snapPending.add(key);if(SY){clearTimeout(snapT);snapT=setTimeout(snapCloud,20000)}}
+async function snapCloud(){if(!SY)return;for(const key of [...snapPending]){const v=HIST[key];if(!v||snapSent[key]===v){snapPending.delete(key);continue}const path='/contents/snapshots/'+encodeURIComponent(key)+'.json';
+ try{if(snapSha[key]===undefined){const r=await ghf(path);snapSha[key]=r.ok?(await r.json()).sha:null}const body={message:'snapshot '+key,content:b64e(v)};if(snapSha[key])body.sha=snapSha[key];
+  const r=await ghf(path,'PUT',body);if(r.ok){const j=await r.json();snapSha[key]=j.content&&j.content.sha;snapSent[key]=v;snapPending.delete(key);if(cloudKeys&&!cloudKeys.includes(key))cloudKeys.push(key)}else if(r.status===409||r.status===422)snapSha[key]=undefined}catch(e){}}}
+async function loadCloudKeys(){if(!SY||cloudKeys)return;try{const r=await ghf('/contents/snapshots');cloudKeys=r.ok?(await r.json()).filter(f=>/\.json$/.test(f.name)).map(f=>f.name.slice(0,-5)):[]}catch(e){cloudKeys=null;return}if(location.hash==='#history')renderHist()}
+const hLabel=k=>{const[d,tag,t]=k.split('_');return fmt(d)+(tag==='restore'&&t?` · 恢复前备份 ${t.slice(0,2)}:${t.slice(2)}`:'')};
+function renderHist(){const set=new Set(Object.keys(HIST));(cloudKeys||[]).forEach(k=>set.add(k));const ks=[...set].sort().reverse();if(!hSel||!ks.includes(hSel))hSel=ks[0]||null;
+ $('#hList').innerHTML=ks.length?ks.map(k=>`<button class="hd ${k===hSel?'on':''}" data-act="hsel" data-k="${esc(k)}"><span>${esc(hLabel(k))}</span>${HIST[k]?'':'<small>云端</small>'}</button>`).join(''):empty('还没有历史记录');showSnap()}
+async function showSnap(){const k=hSel,box=$('#hDetail');hCur=null;if(!k){box.innerHTML='';return}let v=HIST[k];
+ if(!v&&SY){box.innerHTML='<p class="note">正在从云端读取…</p>';try{const r=await ghf('/contents/snapshots/'+encodeURIComponent(k)+'.json');if(r.ok)v=b64d((await r.json()).content)}catch(e){}}
+ if(k!==hSel)return;let D=null;try{D=v&&JSON.parse(v)}catch(e){}if(!D){box.innerHTML=empty('读取不到这一天的记录');return}hCur=v;box.innerHTML=snapHTML(D,k.split('_')[0],k)}
+function snapHTML(D,d,k){const hs=D.habits||[],lg=(D.log||{})[d]||{},ts=(D.tasks||[]).filter(t=>t.date===d).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')),pp=((D.papers||{})[d])||[],ns=(D.notes||[]).filter(n=>n.date===d),pj=D.projects||[],dl=(D.ddls||[]).filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)),st=D.students||[];
+ const pn=id=>{const p=pj.find(x=>x.id===id);return p?p.name:''};const tot=hs.length+ts.length,dn=hs.filter(h=>(lg[h.id]||0)>=h.target).length+ts.filter(t=>t.done).length;
+ const sec=(t,body)=>`<div class="hsec"><h4>${t}</h4>${body}</div>`,none='<p class="note" style="margin:0">无</p>';
+ return `<div class="hdhead"><h3>${esc(hLabel(k))}</h3><span class="note" style="margin:0">完成 ${dn}/${tot} 项</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="hexp">导出这一天</button><button class="btn pink" data-act="hres">恢复到这个状态</button></span></div><div class="hsecs">`+
+ sec('每日打卡',hs.length?hs.map(h=>{const v=lg[h.id]||0;return `<div class="hr${v>=h.target?' ok':''}"><span>${esc(h.name)}</span><span>${esc(v)} / ${esc(h.target)} ${esc(h.unit)}</span></div>`}).join(''):none)+
+ sec('当天日程',ts.length?ts.map(t=>`<div class="hr${t.done?' ok':''}"><span>${t.done?'✓ ':''}${esc(t.title)}${t.pid&&pn(t.pid)?' · '+esc(pn(t.pid)):''}</span><span>${t.time?esc(t.time):'随时'}</span></div>`).join(''):none)+
+ sec('读的文献',pp.length?pp.map(x=>`<div class="hr${x.done?' ok':''}"><span>${esc(x.title)}</span><span>${x.done?'已读':'未读'}</span></div>`).join(''):none)+
+ sec('研究心得',ns.length?ns.map(n=>`<div class="hnote">${n.title?`<b>${esc(n.title)}</b>\n`:''}${esc(n.body||'')}</div>`).join(''):none)+
+ sec('项目进度',pj.length?pj.map(p=>{const a=p.subs.filter(x=>x.done).length,b=p.subs.length;return `<div class="hr"><span>${esc(p.name)}</span><span>${a}/${b}</span></div><div class="hbar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div>`}).join(''):none)+
+ sec('当时未完成的 DDL',dl.length?dl.map(x=>{const n=diff(x.date,d);return `<div class="hr"><span>${esc(x.title)}</span><span>${n<0?'已过 '+(-n)+' 天':n===0?'当天截止':'还剩 '+n+' 天'}</span></div>`}).join(''):none)+
+ sec('学生进度',st.length?st.map(x=>`<div class="hr"><span>${esc(x.name)} · ${esc(STAGES[x.stage]||'')}</span><span>${esc(x.progress)}%</span></div>`).join(''):none)+'</div>'}
+addEventListener('hashchange',()=>{if(location.hash==='#history'){loadCloudKeys();renderHist()}});
 zimport();route();render();
 if(SY){synStat('同步中…');syncNow()}
+snapLocal();if(location.hash==='#history')loadCloudKeys();
 }
 </script>
 </body>
