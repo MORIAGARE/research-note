@@ -128,6 +128,23 @@ textarea{min-height:70px;resize:vertical}
 .mask.on{display:grid}
 .modal{background:var(--card);border-radius:26px;padding:22px;width:min(420px,100%);border:3px solid var(--gold)}
 .modal h3{font-size:24px;margin-bottom:12px}
+.modal:has(.ned){width:min(660px,100%)}
+.ned textarea{min-height:220px;line-height:1.7}
+.ned .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ned .ctx{font-size:14px;color:var(--soft);margin:-4px 0 4px}
+.nb{border:0;border-radius:99px;background:var(--tint);color:var(--pinkInk);padding:6px 11px;min-height:36px;font-size:13px;font-weight:600;white-space:nowrap}
+.nb:hover{background:var(--line)}
+.tact{display:flex;align-items:center;gap:2px}
+.nc{border:2px solid var(--line);border-radius:20px;padding:14px 16px;background:var(--card);margin-bottom:12px}
+.nh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
+.nh .chip{margin:0}
+.nd{color:var(--blueInk);font-size:14px}
+.nact{margin-inline-start:auto;display:flex;align-items:center}
+.nc h3{font-size:18px;margin:8px 0 2px}
+.nbody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;margin-top:6px}
+.nfil{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.nfil>*{flex:1 1 200px}
+.nlink{border:0;background:none;color:var(--blueInk);font-size:14px;padding:8px 0;min-height:36px;text-decoration:underline}
+.card h2 .btn{font-size:15px}
 .modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .modal label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
 .note{font-size:13px;color:var(--soft);margin-top:10px}
@@ -183,6 +200,7 @@ body.hasimg{background-size:cover;background-position:center;background-attachme
 <nav class="tabs" id="tabs">
   <a href="#today"><i style="background:var(--gold)"></i>今日</a>
   <a href="#projects"><i style="background:var(--pink)"></i>科研项目</a>
+  <a href="#notes"><i style="background:#ffc6a8"></i>研究心得</a>
   <a href="#ddl"><i style="background:var(--coral)"></i>DDL</a>
   <a href="#students"><i style="background:var(--mint)"></i>学生进度</a>
   <a href="#habits"><i style="background:#9fd0ff"></i>每日任务设置</a>
@@ -199,6 +217,10 @@ body.hasimg{background-size:cover;background-position:center;background-attachme
         <div id="habitList"></div>
         <div class="week" id="week"></div>
         <div class="streak"><svg width="34" height="34" viewBox="-26 -26 52 52" aria-hidden="true"><polygon points="0,-24 7,-9.7 22.8,-7.4 11.4,3.7 14.1,19.4 0,12 -14.1,19.4 -11.4,3.7 -22.8,-7.4 -7,-9.7" fill="#ffc93c" stroke-linejoin="round"/></svg><div>连续全勤 <b class="num" id="streak">0</b> 天 <span class="sub" style="color:var(--soft);font-size:14px">（所有每日任务都完成才算）</span></div></div>
+      </div>
+      <div class="card">
+        <h2>今日心得 <button class="btn pink" type="button" data-act="nnew">写心得</button></h2>
+        <div id="todayNotes"></div>
       </div>
     </div>
     <div>
@@ -231,6 +253,13 @@ body.hasimg{background-size:cover;background-position:center;background-attachme
   <div class="card"><h2>学生进度 <span class="sub">点进度条上的格子切换阶段</span></h2>
   <form class="add" id="addStu" style="margin-top:0"><input type="text" id="sName" placeholder="学生姓名" required><input type="text" id="sTopic" placeholder="年级 · 课题方向"><button class="btn" style="background:var(--mint)">添加学生</button></form></div>
   <div class="sgrid" id="stuList"></div>
+</section>
+
+<section class="view" id="v-notes">
+  <div class="card"><h2>研究心得 <button class="btn pink" type="button" data-act="nnew">写新心得</button></h2>
+  <div class="nfil"><input type="text" id="nQ" placeholder="搜索心得内容" aria-label="搜索"><select id="nF" aria-label="按项目筛选"></select></div>
+  <p class="note" id="nCount" style="margin:0 0 10px"></p>
+  <div id="noteList"></div></div>
 </section>
 
 <section class="view" id="v-style">
@@ -347,6 +376,24 @@ function renderStyle(){const L=look();
  $('#imgState').textContent=bgImg?'已设置背景图片':'还没有背景图片';$('#imgDel').hidden=!bgImg;$('#dimRow').hidden=!bgImg;$('#dim').value=L.dim;$('#dimV').textContent=L.dim+'%';
  $('#patNote').hidden=!bgImg}
 const setLook=(k,v)=>{S.look=Object.assign(look(),{[k]:v});commit()};
+let nQ='',nF='';
+const noteCtx=n=>{if(n.sid){for(const p of S.projects){const x=p.subs.find(z=>z.id===n.sid);if(x)return x.title}}if(n.tid){const t=S.tasks.find(z=>z.id===n.tid);if(t)return t.title}return n.ctx||''};
+const noteCard=n=>{const c=noteCtx(n);return `<article class="nc"><div class="nh"><span class="nd num">${fmt(n.date)}</span>${pchip(n.pid)}${c?`<span>· ${esc(c)}</span>`:''}<span class="nact"><button class="sched" data-act="nedit" data-id="${n.id}">编辑</button><button class="x" data-act="ndel" data-id="${n.id}" aria-label="删除">×</button></span></div>${n.title?`<h3>${esc(n.title)}</h3>`:''}${n.body?`<div class="nbody">${esc(n.body)}</div>`:''}</article>`};
+const byNew=(a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0);
+function renderNotes(){
+ const td=S.notes.filter(n=>n.date===day).sort(byNew);
+ $('#todayNotes').innerHTML=td.length?td.map(noteCard).join(''):'<p class="note" style="margin:0">做完实验、读完文献或者有新想法时，点「写心得」记下来。日程任务旁边的「心得」按钮会自动关联到那个任务。</p>';
+ $('#nF').innerHTML='<option value="">全部项目</option>'+S.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('#nF').value=nF;
+ const q=nQ.trim().toLowerCase();const L=S.notes.filter(n=>(!nF||n.pid===nF)&&(!q||((n.title||'')+'\n'+(n.body||'')+'\n'+noteCtx(n)).toLowerCase().includes(q))).sort(byNew);
+ $('#nCount').textContent=S.notes.length?`共 ${L.length} 条`+(L.length<S.notes.length?`（全部 ${S.notes.length} 条）`:''):'';
+ $('#noteList').innerHTML=L.length?L.map(noteCard).join(''):empty(S.notes.length?'没有找到符合条件的心得':'还没有研究心得，写下第一条吧')}
+function openNote(o){const n=o.id?S.notes.find(x=>x.id===o.id):null;const v=n||{title:'',body:'',date:o.date||day,pid:o.pid||'',sid:o.sid||'',tid:o.tid||''};const c=noteCtx(v);
+ openModal(`<div class="ned"><h3>${n?'编辑研究心得':'写研究心得'}</h3>${c?`<p class="ctx">关联：${esc(c)}</p>`:''}<label for="nT">标题（可选）</label><input type="text" id="nT" value="${esc(v.title)}" placeholder="例如：V0 版本 FEM 评价的发现"><label for="nB">内容</label><textarea id="nB" placeholder="结果、发现、遇到的问题、下一步想法……">${esc(v.body)}</textarea><div class="two"><div><label for="nP">关联项目</label><select id="nP">${projOpts(v.pid)}</select></div><div><label for="nD">日期</label><input type="date" id="nD" value="${esc(v.date)}"></div></div><p class="note">Ctrl + Enter（Mac：⌘ + Enter）保存</p></div>`,()=>{
+  const title=$('#nT').value.trim(),body=$('#nB').value.replace(/\s+$/,''),pid=$('#nP').value,date=$('#nD').value||v.date;if(!title&&!body.trim())return;
+  if(n)Object.assign(n,{title,body,pid,date,edited:Date.now()});else S.notes.push({id:uid(),title,body,pid,date,sid:v.sid,tid:v.tid,ctx:c,created:Date.now()});commit();toast('心得已保存')});
+ setTimeout(()=>{const t=$('#nB');t.focus();t.setSelectionRange(t.value.length,t.value.length)},30)}
+$('#nQ').addEventListener('input',e=>{nQ=e.target.value;renderNotes()});
+$('#nF').addEventListener('change',e=>{nF=e.target.value;renderNotes()});
 function renderToday(){
  $('#dayLbl').textContent=fmt(day)+(day===T?' · 今天':'');
  $('#habitList').innerHTML=S.habits.length?S.habits.map(h=>{const v=hv(day,h),pc=Math.min(100,v/h.target*100);return `<div class="habit" style="background:${esc(h.color)}"><div class="row"><h3>${esc(h.name)}</h3><span class="v num">${v}<small> / ${esc(h.target)} ${esc(h.unit)}</small></span><button class="pm" data-act="hm" data-id="${h.id}" aria-label="减少">−</button><button class="pm" data-act="hp" data-id="${h.id}" aria-label="增加">+</button></div><div class="bar"><i style="width:${pc}%"></i></div>${h.papers?paperBox(h):''}${pc>=100?`<span class="done">${starSvg('#ffc93c',56)}</span>`:''}</div>`}).join(''):empty('还没有每日任务，去「每日任务设置」添加吧');
@@ -355,7 +402,7 @@ function renderToday(){
  let st=0,d=T;if(dayRatio(d)<1)d=addD(d,-1);while(S.habits.length&&dayRatio(d)>=1&&st<999){st++;d=addD(d,-1)}
  $('#streak').textContent=st;
  const ts=S.tasks.filter(t=>t.date===day).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
- $('#timeline').innerHTML=ts.length?ts.map(t=>`<li class="${t.done?'ok':''}"><span class="t num">${t.time?esc(t.time):'随时'}</span><input type="checkbox" class="chk" data-act="tt" data-id="${t.id}" ${t.done?'checked':''} aria-label="完成"><span class="ti">${esc(t.title)}${pchip(t.pid)}</span><button class="x" data-act="tdel" data-id="${t.id}" aria-label="删除">×</button></li>`).join(''):'<li style="display:block;border:0">'+empty('这一天还没有安排，添加一个任务吧')+'</li>';
+ $('#timeline').innerHTML=ts.length?ts.map(t=>`<li class="${t.done?'ok':''}"><span class="t num">${t.time?esc(t.time):'随时'}</span><input type="checkbox" class="chk" data-act="tt" data-id="${t.id}" ${t.done?'checked':''} aria-label="完成"><span class="ti">${esc(t.title)}${pchip(t.pid)}</span><span class="tact"><button class="nb" data-act="nnew" data-t="${t.id}">心得${(c=>c?' '+c:'')(S.notes.filter(n=>n.tid===t.id||(t.sid&&n.sid===t.sid)).length)}</button><button class="x" data-act="tdel" data-id="${t.id}" aria-label="删除">×</button></span></li>`).join(''):'<li style="display:block;border:0">'+empty('这一天还没有安排，添加一个任务吧')+'</li>';
  $('#tProj').innerHTML=projOpts('');
  const up=S.ddls.filter(x=>!x.done&&diff(x.date,T)>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
  $('#miniDdl').innerHTML=up.length?up.map(x=>{const n=diff(x.date,T);return `<div class="ddl" style="grid-template-columns:80px minmax(0,1fr)"><div class="cd" style="background:${cdColor(n)}">${cdText(n)}</div><div><h3>${esc(x.title)}</h3><p>${fmt(x.date)}${pchip(x.pid)}</p></div></div>`}).join(''):empty('近期没有 DDL，好好享受');
@@ -367,7 +414,7 @@ function renderToday(){
 function renderProjects(){
  $('#pColor').innerHTML=COLORS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
  $('#projList').innerHTML=S.projects.length?S.projects.map(p=>{const dn=p.subs.filter(s=>s.done).length,pc=p.subs.length?Math.round(dn/p.subs.length*100):0;const nd=S.ddls.filter(x=>x.pid===p.id&&!x.done).sort((a,b)=>a.date.localeCompare(b.date))[0];
- return `<div class="card proj"><div class="hd" style="background:${esc(p.color)}"><div style="display:flex;gap:6px"><input type="text" value="${esc(p.name)}" data-b="projects|${p.id}|name" aria-label="项目名称"><button class="x" style="color:var(--onp)" data-act="pdel" data-id="${p.id}" aria-label="删除项目">×</button></div><div class="meta"><span class="num">${dn}/${p.subs.length} 子任务 · ${pc}%</span><span>${nd?'下个 DDL：'+esc(nd.title)+' '+fmt(nd.date):''}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div><div class="bd">${p.subs.map(s=>{const t=S.tasks.find(t=>t.sid===s.id);return `<div class="sub ${s.done?'ok':''}"><input type="checkbox" class="chk" data-act="st" data-p="${p.id}" data-s="${s.id}" ${s.done?'checked':''} aria-label="完成"><span class="st">${esc(s.title)}</span>${t?`<span class="when">${esc(t.date.slice(5))} ${esc(t.time||'')}</span>`:'<span></span>'}<span style="display:flex"><button class="sched" data-act="sched" data-p="${p.id}" data-s="${s.id}">${t?'改期':'排日程'}</button><button class="x" data-act="sdel" data-p="${p.id}" data-s="${s.id}" aria-label="删除子任务">×</button></span></div>`}).join('')||'<p class="note">还没有子任务，先拆分一下吧</p>'}<form class="add" data-form="sub" data-p="${p.id}"><input type="text" name="t" placeholder="新增子任务" required><button class="btn" style="background:${esc(p.color)}">添加</button></form></div></div>`}).join(''):`<div class="card">${empty('还没有项目，在上方新建一个吧')}</div>`;
+ return `<div class="card proj"><div class="hd" style="background:${esc(p.color)}"><div style="display:flex;gap:6px"><input type="text" value="${esc(p.name)}" data-b="projects|${p.id}|name" aria-label="项目名称"><button class="x" style="color:var(--onp)" data-act="pdel" data-id="${p.id}" aria-label="删除项目">×</button></div><div class="meta"><span class="num">${dn}/${p.subs.length} 子任务 · ${pc}%</span><span>${nd?'下个 DDL：'+esc(nd.title)+' '+fmt(nd.date):''}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div><div class="bd">${p.subs.map(s=>{const t=S.tasks.find(t=>t.sid===s.id);return `<div class="sub ${s.done?'ok':''}"><input type="checkbox" class="chk" data-act="st" data-p="${p.id}" data-s="${s.id}" ${s.done?'checked':''} aria-label="完成"><span class="st">${esc(s.title)}</span>${t?`<span class="when">${esc(t.date.slice(5))} ${esc(t.time||'')}</span>`:'<span></span>'}<span style="display:flex;align-items:center"><button class="nb" data-act="nnew" data-p="${p.id}" data-s="${s.id}">心得${(c=>c?' '+c:'')(S.notes.filter(n=>n.sid===s.id).length)}</button><button class="sched" data-act="sched" data-p="${p.id}" data-s="${s.id}">${t?'改期':'排日程'}</button><button class="x" data-act="sdel" data-p="${p.id}" data-s="${s.id}" aria-label="删除子任务">×</button></span></div>`}).join('')||'<p class="note">还没有子任务，先拆分一下吧</p>'}<button class="nlink" data-act="nview" data-p="${p.id}">查看这个项目的研究心得（${S.notes.filter(n=>n.pid===p.id).length}）</button><form class="add" data-form="sub" data-p="${p.id}"><input type="text" name="t" placeholder="新增子任务" required><button class="btn" style="background:${esc(p.color)}">添加</button></form></div></div>`}).join(''):`<div class="card">${empty('还没有项目，在上方新建一个吧')}</div>`;
 }
 
 function renderDdl(){
@@ -389,7 +436,7 @@ function renderHabits(){
  $('#habitEdit').innerHTML=S.habits.map(h=>`<div class="hrow"><span class="sw" style="background:${esc(h.color)}"></span><input type="text" value="${esc(h.name)}" data-b="habits|${h.id}|name" aria-label="名称"><input type="number" min="1" value="${esc(h.target)}" data-b="habits|${h.id}|target" aria-label="目标"><input class="unit" type="text" value="${esc(h.unit)}" data-b="habits|${h.id}|unit" aria-label="单位"><input class="stp" type="number" min="1" value="${esc(h.step)}" data-b="habits|${h.id}|step" aria-label="每次增加"><label class="lit"><input type="checkbox" data-act="lit" data-id="${h.id}" ${h.papers?'checked':''}>文献清单</label><button class="x" data-act="hdel" data-id="${h.id}" aria-label="删除">×</button></div>`).join('')||'<p class="note">还没有每日任务</p>';
 }
 
-function render(){applyLook();renderStyle();if(!S.papers)S.papers={};if(!S.habits.some(h=>'papers' in h)){const h=S.habits.find(h=>/文献|paper/i.test(h.name));if(h)h.papers=true}S.habits.forEach(mig);S.projects.forEach(mig);renderToday();renderProjects();renderDdl();renderStudents();renderHabits()}
+function render(){if(!S.notes)S.notes=[];applyLook();renderStyle();renderNotes();if(!S.papers)S.papers={};if(!S.habits.some(h=>'papers' in h)){const h=S.habits.find(h=>/文献|paper/i.test(h.name));if(h)h.papers=true}S.habits.forEach(mig);S.projects.forEach(mig);renderToday();renderProjects();renderDdl();renderStudents();renderHabits()}
 const commit=()=>{save();render()};
 
 /* modal */
@@ -404,6 +451,10 @@ const schedule=(pid,sid)=>{const p=proj(pid),s=p&&p.subs.find(x=>x.id===sid);if(
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='mclose'||(a==='mok'&&!onOk))return closeModal();
  if(a==='mok'){const f=onOk;closeModal();return f()}
+ if(a==='nnew'){const t=b.dataset.t?S.tasks.find(x=>x.id===b.dataset.t):null;return openNote({date:t?t.date:day,pid:b.dataset.p||(t&&t.pid)||'',sid:b.dataset.s||(t&&t.sid)||'',tid:t?t.id:''})}
+ if(a==='nedit')return openNote({id});
+ if(a==='ndel'){const n=S.notes.find(x=>x.id===id);return openModal(`<h3>删除这条心得？</h3><p>${esc((n.title||n.body||'').slice(0,40))}</p><p class="note">删除后无法恢复。</p>`,()=>{S.notes=S.notes.filter(x=>x.id!==id);commit();toast('已删除')})}
+ if(a==='nview'){nF=b.dataset.p;nQ='';$('#nQ').value='';renderNotes();location.hash='notes';return}
  if(a==='day'){day=+b.dataset.n===0?T:addD(day,+b.dataset.n);return renderToday()}
  if(a==='goto'){day=b.dataset.d;return renderToday()}
  if(a==='hp'||a==='hm'){const h=S.habits.find(x=>x.id===id);const L=S.log[day]||(S.log[day]={});L[id]=Math.max(0,(L[id]||0)+(a==='hp'?1:-1)*(+h.step||1));return commit()}
@@ -427,8 +478,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='carry'){const yd=addD(day,-1),Y=S.papers[yd]||[],mv=Y.filter(p=>p.hid===id&&!p.done);S.papers[yd]=Y.filter(p=>!mv.includes(p));(S.papers[day]||(S.papers[day]=[])).push(...mv);return commit()}
  if(a==='hdel'){S.habits=S.habits.filter(x=>x.id!==id);return commit()}
 });
-$('#mask').addEventListener('click',e=>{if(e.target.id==='mask')closeModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('#mask').addEventListener('click',e=>{if(e.target.id==='mask'&&!$('#modal .ned'))closeModal()});
+document.addEventListener('keydown',e=>{if(!$('#mask').classList.contains('on'))return;if(e.key==='Escape'&&!$('#modal .ned'))closeModal();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&onOk){e.preventDefault();const f=onOk;closeModal();f()}});
 
 document.addEventListener('change',e=>{const el=e.target,bnd=el.dataset&&el.dataset.b;if(!bnd)return;const[c,id,f]=bnd.split('|');const o=S[c].find(x=>x.id===id);if(!o)return;
  let v=el.value;if(['target','step','progress'].includes(f))v=Math.max(f==='progress'?0:1,+v||0);o[f]=v;
@@ -447,7 +498,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  commit()});
 
 /* routing */
-const views=['today','projects','ddl','students','habits','style'];
+const views=['today','projects','notes','ddl','students','habits','style'];
 const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'today';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),3200)};
 const readHabit=()=>{let h=S.habits.find(x=>x.papers);if(!h){h=S.habits.find(x=>/文献|paper/i.test(x.name))||null;if(h)h.papers=true}if(!h){h={id:uid(),name:'阅读文献',target:3,unit:'篇',step:1,color:COLORS[0][0],papers:true};S.habits.unshift(h)}return h};
