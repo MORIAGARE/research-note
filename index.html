@@ -104,6 +104,17 @@ form.add>*{flex:1 1 140px}form.add .btn{flex:0 0 auto}
 .stages button.on{background:var(--mint)}
 .stagel{font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
 .stu label{font-size:13px;color:var(--soft);display:block;margin-top:10px}
+.sgrid{align-items:start}
+.slog{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.slh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.slh b{font-size:16px}.slh .note{margin:0}
+.slh .btn{margin-inline-start:auto;min-height:38px;padding:6px 14px;font-size:14px}
+.sll{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.sle{background:var(--tint);border-radius:14px;padding:8px 10px}
+.slm{display:flex;align-items:center;gap:8px}
+.sln{color:var(--pinkInk);font-size:15px;min-width:2.4em}
+.stu .sld{width:auto;min-height:36px;padding:4px 8px;font-size:14px;background:var(--card)}
+.slm .x{margin-inline-start:auto}
+.stu .slt{margin-top:6px;min-height:60px;background:var(--card)}
 .stu .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 input[type=range]{width:100%;accent-color:var(--pink);height:30px}
 textarea{min-height:70px;resize:vertical}
@@ -417,6 +428,11 @@ function openNote(o){const n=o.id?S.notes.find(x=>x.id===o.id):null;const v=n||{
  setTimeout(()=>{const t=$('#nB');t.focus();t.setSelectionRange(t.value.length,t.value.length)},30)}
 $('#nQ').addEventListener('input',e=>{nQ=e.target.value;renderNotes()});
 $('#nF').addEventListener('change',e=>{nF=e.target.value;renderNotes()});
+const slogHTML=s=>{const L=(s.logs||[]).slice().sort((a,b)=>(b.no||0)-(a.no||0));return `<div class="slog"><div class="slh"><b>进度</b><span class="note">共 ${L.length} 条</span><button class="btn pink" type="button" data-act="sladd" data-id="${s.id}">+ 添加进度</button></div><div class="sll">${L.map(e=>`<div class="sle"><div class="slm"><span class="sln num">#${esc(e.no)}</span><input type="date" class="sld" data-s="${s.id}" data-l="${e.id}" value="${esc(e.date)}" aria-label="日期"><button class="x" data-act="sldel" data-s="${s.id}" data-l="${e.id}" aria-label="删除">×</button></div><textarea class="slt" data-s="${s.id}" data-l="${e.id}" placeholder="写下这次的进度…" aria-label="进度 ${esc(e.no)}">${esc(e.text)}</textarea></div>`).join('')}</div></div>`};
+const slogOf=el=>{const st=S.students.find(x=>x.id===el.dataset.s);return st&&(st.logs||[]).find(x=>x.id===el.dataset.l)};
+document.addEventListener('input',e=>{const el=e.target;if(!el.classList||!el.classList.contains('slt'))return;const lg=slogOf(el);if(lg){lg.text=el.value;save()}});
+document.addEventListener('change',e=>{const el=e.target;if(!el.classList||!el.classList.contains('sld'))return;const lg=slogOf(el);if(lg&&el.value){lg.date=el.value;save()}});
+document.addEventListener('focusout',e=>{const el=e.target;if(!el.classList||!el.classList.contains('slt')||el.value.trim())return;const box=el.closest('.sle');if(e.relatedTarget&&box&&box.contains(e.relatedTarget))return;const st=S.students.find(x=>x.id===el.dataset.s);if(!st)return;st.logs=(st.logs||[]).filter(x=>x.id!==el.dataset.l);save();setTimeout(renderStudents,0)});
 function renderToday(){
  $('#dayLbl').textContent=fmt(day)+(day===T?' · 今天':'');
  $('#habitList').innerHTML=S.habits.length?S.habits.map(h=>{const v=hv(day,h),pc=Math.min(100,v/h.target*100);return `<div class="habit" style="background:${esc(h.color)}"><div class="row"><h3>${esc(h.name)}</h3><span class="v num">${v}<small> / ${esc(h.target)} ${esc(h.unit)}</small></span><button class="pm" data-act="hm" data-id="${h.id}" aria-label="减少">−</button><button class="pm" data-act="hp" data-id="${h.id}" aria-label="增加">+</button></div><div class="bar"><i style="width:${pc}%"></i></div>${h.papers?paperBox(h):''}${pc>=100?`<span class="done">${starSvg('#ffc93c',56)}</span>`:''}</div>`}).join(''):empty('还没有每日任务，去「每日任务设置」添加吧');
@@ -452,7 +468,7 @@ function renderStudents(){
  <div class="stages">${STAGES.map((g,j)=>`<button class="${j<=s.stage?'on':''}" data-act="stage" data-id="${s.id}" data-i="${j}" title="${g}" aria-label="${g}"></button>`).join('')}</div><div class="stagel"><span>当前阶段：<b style="color:var(--mint)">${STAGES[s.stage]}</b></span><span>${s.stage+1}/${STAGES.length}</span></div>
  <label>总体进度 <b class="num" style="color:var(--pink)">${s.progress}%</b></label><input type="range" min="0" max="100" step="5" value="${s.progress}" data-b="students|${s.id}|progress" aria-label="进度">
  <div class="two"><div><label>下次组会/面谈</label><input type="date" value="${esc(s.next||'')}" data-b="students|${s.id}|next"></div><div><label>距离</label><div class="num" style="font-size:22px;padding-top:8px;color:${n!==null&&n<=1?'var(--coral)':'var(--blue)'}">${n===null?'未定':n<0?'已过 '+(-n)+' 天':n===0?'今天':n+' 天后'}</div></div></div>
- <label>备注</label><textarea data-b="students|${s.id}|notes">${esc(s.notes)}</textarea></div>`}).join(''):`<div class="card">${empty('还没有学生，添加一位吧')}</div>`;
+ <label>备注</label><textarea data-b="students|${s.id}|notes">${esc(s.notes)}</textarea>${slogHTML(s)}</div>`}).join(''):`<div class="card">${empty('还没有学生，添加一位吧')}</div>`;
 }
 
 function renderHabits(){
@@ -474,6 +490,8 @@ const schedule=(pid,sid)=>{const p=proj(pid),s=p&&p.subs.find(x=>x.id===sid);if(
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='mclose'||(a==='mok'&&!onOk))return closeModal();
  if(a==='mok'){const f=onOk;closeModal();return f()}
+ if(a==='sladd'){const st=S.students.find(x=>x.id===id);if(!st)return;st.logs=st.logs||[];const no=st.logs.reduce((m,x)=>Math.max(m,x.no||0),0)+1,lid=uid();st.logs.push({id:lid,no,date:ymd(new Date()),text:''});save();renderStudents();const t=document.querySelector(`.slt[data-l="${lid}"]`);if(t)t.focus();return}
+ if(a==='sldel'){const st=S.students.find(x=>x.id===b.dataset.s),lg=st&&(st.logs||[]).find(x=>x.id===b.dataset.l);if(!lg)return;const rm=()=>{st.logs=st.logs.filter(x=>x!==lg);save();renderStudents()};if(!(lg.text||'').trim())return rm();return openModal(`<h3>删除进度 #${esc(lg.no)}？</h3><p>${esc(lg.text.slice(0,60))}</p><p class="note">删除后无法恢复。</p>`,rm)}
  if(a==='hsel'){hSel=b.dataset.k;return renderHist()}
  if(a==='hexp'){if(!hCur)return;const bl=new Blob([hCur],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='研究ノート-'+hSel+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
  if(a==='hres'){if(!hCur)return;const v=hCur,k=hSel;return openModal(`<h3>恢复到 ${esc(hLabel(k))} 的状态？</h3><p>现在的全部数据会被替换成这一天的记录。</p><p class="note">现在的状态会先自动另存一份「恢复前备份」，随时可以再恢复回来。</p>`,()=>{const n=new Date();snapLocal(ymd(n)+'_restore_'+p2(n.getHours())+p2(n.getMinutes()));try{S=JSON.parse(v)}catch(e){return toast('这份记录读不出来')}hSel=null;commit();toast('已恢复')})}
@@ -603,7 +621,7 @@ function snapHTML(D,d,k){const hs=D.habits||[],lg=(D.log||{})[d]||{},ts=(D.tasks
  sec('研究心得',ns.length?ns.map(n=>`<div class="hnote">${n.title?`<b>${esc(n.title)}</b>\n`:''}${esc(n.body||'')}</div>`).join(''):none)+
  sec('项目进度',pj.length?pj.map(p=>{const a=p.subs.filter(x=>x.done).length,b=p.subs.length;return `<div class="hr"><span>${esc(p.name)}</span><span>${a}/${b}</span></div><div class="hbar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div>`}).join(''):none)+
  sec('当时未完成的 DDL',dl.length?dl.map(x=>{const n=diff(x.date,d);return `<div class="hr"><span>${esc(x.title)}</span><span>${n<0?'已过 '+(-n)+' 天':n===0?'当天截止':'还剩 '+n+' 天'}</span></div>`}).join(''):none)+
- sec('学生进度',st.length?st.map(x=>`<div class="hr"><span>${esc(x.name)} · ${esc(STAGES[x.stage]||'')}</span><span>${esc(x.progress)}%</span></div>`).join(''):none)+'</div>'}
+ sec('学生进度',st.length?st.map(x=>{const lg=(x.logs||[]).filter(l=>l.date===d);return `<div class="hr"><span>${esc(x.name)} · ${esc(STAGES[x.stage]||'')}</span><span>${esc(x.progress)}%</span></div>`+lg.map(l=>`<div class="hnote">#${esc(l.no)} ${esc(l.text)}</div>`).join('')}).join(''):none)+'</div>'}
 addEventListener('hashchange',()=>{if(location.hash==='#history'){loadCloudKeys();renderHist()}});
 zimport();route();render();
 if(SY){synStat('同步中…');syncNow()}
